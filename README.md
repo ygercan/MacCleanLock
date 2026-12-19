@@ -23,11 +23,35 @@ A lightweight, native macOS menu bar utility that temporarily locks your **keybo
 
 ## Installation
 
+### Option 1: Homebrew (Recommended)
+
+```bash
+brew install --cask ygercan/tap/maccleanlock
+```
+
+To upgrade later:
+
+```bash
+brew upgrade --cask maccleanlock
+```
+
+The personal tap verifies the release SHA-256 checksum and automatically clears `com.apple.quarantine` via `postflight_steps` (since Homebrew 6+ removed `--no-quarantine`), so no Gatekeeper warning appears on launch.
+
+### Option 2: Direct Download (DMG / ZIP)
+
 1. Download the latest `MacCleanLock-v*.dmg` (or `.zip`) from [GitHub Releases](https://github.com/ygercan/MacCleanLock/releases/latest).
 2. Drag `MacCleanLock.app` into `/Applications`.
-3. **First launch (ad-hoc signed build):** Since releases are currently ad-hoc signed rather than Apple Developer ID notarized, right-click `MacCleanLock.app` in Finder and choose **Open** (or allow it under **System Settings → Privacy & Security**).
-4. Grant **Accessibility** permission when prompted:
-   - **System Settings → Privacy & Security → Accessibility → enable MacCleanLock**.
+3. **First launch on macOS 15+ (ad-hoc signed build):** Because releases are ad-hoc signed rather than Apple Developer ID notarized, macOS Gatekeeper will block the first launch:
+   - Click **Done** on the Gatekeeper dialog (do **not** click Move to Trash), then open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to MacCleanLock.
+   - Alternatively, remove the quarantine attribute in Terminal before launching:
+     ```bash
+     xattr -cr /Applications/MacCleanLock.app
+     ```
+
+### Accessibility Permission (Both Options)
+
+Grant **Accessibility** permission when prompted:
+- **System Settings → Privacy & Security → Accessibility → enable MacCleanLock**.
 
 > **Note after updating:** Because builds are ad-hoc signed, macOS may keep an outdated Accessibility entry when you replace the app with a newer version. Toggle **MacCleanLock** off and back on (or remove it with `−` and re-add it) in **Accessibility** settings.
 
