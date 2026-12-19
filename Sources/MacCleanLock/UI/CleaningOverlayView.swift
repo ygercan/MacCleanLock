@@ -46,7 +46,7 @@ struct CleaningOverlayView: View {
 
                     Image(systemName: isHolding ? "lock.open.fill" : "lock.fill")
                         .font(.system(size: 30, weight: .semibold))
-                        .foregroundStyle(isHolding ? MacSignatureStyle.accent : .white)
+                        .foregroundStyle(isHolding ? MacSignatureStyle.accent : Color.white)
                 }
 
                 VStack(spacing: 8) {
@@ -58,7 +58,7 @@ struct CleaningOverlayView: View {
                         Text(CleaningDuration.formatRemaining(remaining))
                             .font(.system(size: 40, weight: .medium, design: .monospaced))
                             .monospacedDigit()
-                            .foregroundStyle(.white.opacity(0.92))
+                            .foregroundStyle(Color.white.opacity(0.92))
                     } else {
                         Text("Manual Unlock")
                             .font(.system(size: 17, weight: .medium))

@@ -119,7 +119,7 @@ struct SettingsView: View {
                 LabeledContent("Accessibility Access") {
                     HStack(spacing: 8) {
                         Text(permissionService.isTrusted ? "Granted" : "Not Granted")
-                            .foregroundStyle(permissionService.isTrusted ? .green : .orange)
+                            .foregroundStyle(permissionService.isTrusted ? Color.green : Color.orange)
                         Button("Open Settings") {
                             permissionService.openSystemSettings()
                         }

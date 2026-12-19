@@ -20,7 +20,7 @@ struct PermissionOnboardingView: View {
             HStack(spacing: 12) {
                 Image(systemName: permissionService.isTrusted ? "checkmark.shield.fill" : "hand.raised.shield.fill")
                     .font(.system(size: 36))
-                    .foregroundStyle(permissionService.isTrusted ? .green : MacSignatureStyle.accent)
+                    .foregroundStyle(permissionService.isTrusted ? Color.green : MacSignatureStyle.accent)
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(permissionService.isTrusted ? "Ready to Clean" : "Accessibility Permission Required")
@@ -55,7 +55,7 @@ struct PermissionOnboardingView: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     Image(systemName: coordinator.showsStalePermissionHint ? "exclamationmark.triangle.fill" : "info.circle")
-                        .foregroundStyle(coordinator.showsStalePermissionHint ? .orange : .secondary)
+                        .foregroundStyle(coordinator.showsStalePermissionHint ? Color.orange : Color.secondary)
                     Text("Just updated MacCleanLock?")
                         .font(.caption.weight(.semibold))
                 }

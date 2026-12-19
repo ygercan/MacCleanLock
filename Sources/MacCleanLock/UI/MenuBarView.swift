@@ -145,7 +145,7 @@ struct MenuBarView: View {
             let lines = coordinator.activeUnlockSummaryLines()
             Text(lines.isEmpty ? "Timer expiration only" : lines.joined(separator: "  ·  "))
                 .font(.caption)
-                .foregroundStyle(.primary.opacity(0.85))
+                .foregroundStyle(Color.primary.opacity(0.85))
         }
     }
 

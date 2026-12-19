@@ -42,6 +42,20 @@ public struct AppSettings: Codable, Equatable, Sendable {
         self.autoCheckUpdatesWeekly = autoCheckUpdatesWeekly
     }
 
+    private enum CodingKeys: String, CodingKey {
+        case holdToUnlockEnabled
+        case holdKey
+        case holdDuration
+        case shortcutUnlockEnabled
+        case unlockShortcut
+        case defaultDuration
+        case globalLockShortcutEnabled
+        case globalLockShortcut
+        case keepDisplayAwake
+        case unlockOnSystemSleep
+        case autoCheckUpdatesWeekly
+    }
+
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let defaults = AppSettings.default
