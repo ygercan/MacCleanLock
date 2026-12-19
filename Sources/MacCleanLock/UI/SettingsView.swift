@@ -61,7 +61,7 @@ struct SettingsView: View {
 
                     Text("Cloth safety: pressing any other key or modifier while holding resets the unlock ring immediately.")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
 
                 Toggle("Shortcut Unlock", isOn: shortcutToggleBinding)
@@ -79,7 +79,7 @@ struct SettingsView: View {
                 if !(coordinator.settings.holdToUnlockEnabled && coordinator.settings.shortcutUnlockEnabled) {
                     Text("At least one manual unlock method must stay enabled.")
                         .font(.caption)
-                        .foregroundColor(.orange)
+                        .foregroundStyle(.orange)
                 }
             }
 
@@ -111,13 +111,15 @@ struct SettingsView: View {
                 if let error = launchAtLogin.lastError {
                     Text(error)
                         .font(.caption)
-                        .foregroundColor(.orange)
+                        .foregroundStyle(.orange)
                 }
+
+                Toggle("Check for updates automatically (weekly)", isOn: $coordinator.settings.autoCheckUpdatesWeekly)
 
                 LabeledContent("Accessibility Access") {
                     HStack(spacing: 8) {
                         Text(permissionService.isTrusted ? "Granted" : "Not Granted")
-                            .foregroundColor(permissionService.isTrusted ? .green : .orange)
+                            .foregroundStyle(permissionService.isTrusted ? Color.green : Color.orange)
                         Button("Open Settings") {
                             permissionService.openSystemSettings()
                         }
@@ -129,9 +131,9 @@ struct SettingsView: View {
                     updateStatusControl
                 }
 
-                Text("Privacy: No keystrokes are logged or stored. Zero background network connections — updates are checked only when you click Check for Updates.")
+                Text("Privacy: No keystrokes are logged or stored. Zero telemetry. Network requests occur only when you click Check for Updates or enable optional weekly checks.")
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
 
             Section {
@@ -145,7 +147,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 460, height: 560)
+        .frame(width: 460, height: 590)
         .onAppear {
             permissionService.refresh()
             launchAtLogin.refresh()
@@ -166,13 +168,14 @@ struct SettingsView: View {
                     .controlSize(.small)
                 Text("Checking…")
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
         case let .upToDate(current):
             HStack(spacing: 6) {
                 Text("Up to date (v\(current))")
                     .font(.caption)
-                    .foregroundColor(.green)
+                    .monospacedDigit()
+                    .foregroundStyle(.green)
                 Button("Recheck") {
                     updateChecker.checkForUpdates()
                 }
@@ -182,18 +185,19 @@ struct SettingsView: View {
             HStack(spacing: 6) {
                 Text("v\(latest) available")
                     .font(.caption)
-                    .foregroundColor(.cyan)
+                    .monospacedDigit()
+                    .foregroundStyle(MacSignatureStyle.accent)
                 Button("Download") {
                     NSWorkspace.shared.open(url)
                 }
-                .buttonStyle(.borderedProminent)
+                .adaptivePrimaryButtonStyle()
                 .controlSize(.small)
             }
         case let .failed(message):
             HStack(spacing: 6) {
                 Text(message)
                     .font(.caption)
-                    .foregroundColor(.orange)
+                    .foregroundStyle(.orange)
                 Button("Retry") {
                     updateChecker.checkForUpdates()
                 }

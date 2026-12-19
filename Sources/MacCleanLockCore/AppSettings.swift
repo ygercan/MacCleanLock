@@ -14,6 +14,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var globalLockShortcut: UnlockShortcut
     public var keepDisplayAwake: Bool
     public var unlockOnSystemSleep: Bool
+    public var autoCheckUpdatesWeekly: Bool
 
     public init(
         holdToUnlockEnabled: Bool = true,
@@ -25,7 +26,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         globalLockShortcutEnabled: Bool = true,
         globalLockShortcut: UnlockShortcut = .defaultGlobalLock,
         keepDisplayAwake: Bool = true,
-        unlockOnSystemSleep: Bool = true
+        unlockOnSystemSleep: Bool = true,
+        autoCheckUpdatesWeekly: Bool = false
     ) {
         self.holdToUnlockEnabled = holdToUnlockEnabled
         self.holdKey = holdKey
@@ -37,6 +39,37 @@ public struct AppSettings: Codable, Equatable, Sendable {
         self.globalLockShortcut = globalLockShortcut
         self.keepDisplayAwake = keepDisplayAwake
         self.unlockOnSystemSleep = unlockOnSystemSleep
+        self.autoCheckUpdatesWeekly = autoCheckUpdatesWeekly
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case holdToUnlockEnabled
+        case holdKey
+        case holdDuration
+        case shortcutUnlockEnabled
+        case unlockShortcut
+        case defaultDuration
+        case globalLockShortcutEnabled
+        case globalLockShortcut
+        case keepDisplayAwake
+        case unlockOnSystemSleep
+        case autoCheckUpdatesWeekly
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let defaults = AppSettings.default
+        self.holdToUnlockEnabled = try container.decodeIfPresent(Bool.self, forKey: .holdToUnlockEnabled) ?? defaults.holdToUnlockEnabled
+        self.holdKey = try container.decodeIfPresent(KeyCode.self, forKey: .holdKey) ?? defaults.holdKey
+        self.holdDuration = try container.decodeIfPresent(TimeInterval.self, forKey: .holdDuration) ?? defaults.holdDuration
+        self.shortcutUnlockEnabled = try container.decodeIfPresent(Bool.self, forKey: .shortcutUnlockEnabled) ?? defaults.shortcutUnlockEnabled
+        self.unlockShortcut = try container.decodeIfPresent(UnlockShortcut.self, forKey: .unlockShortcut) ?? defaults.unlockShortcut
+        self.defaultDuration = try container.decodeIfPresent(CleaningDuration.self, forKey: .defaultDuration) ?? defaults.defaultDuration
+        self.globalLockShortcutEnabled = try container.decodeIfPresent(Bool.self, forKey: .globalLockShortcutEnabled) ?? defaults.globalLockShortcutEnabled
+        self.globalLockShortcut = try container.decodeIfPresent(UnlockShortcut.self, forKey: .globalLockShortcut) ?? defaults.globalLockShortcut
+        self.keepDisplayAwake = try container.decodeIfPresent(Bool.self, forKey: .keepDisplayAwake) ?? defaults.keepDisplayAwake
+        self.unlockOnSystemSleep = try container.decodeIfPresent(Bool.self, forKey: .unlockOnSystemSleep) ?? defaults.unlockOnSystemSleep
+        self.autoCheckUpdatesWeekly = try container.decodeIfPresent(Bool.self, forKey: .autoCheckUpdatesWeekly) ?? defaults.autoCheckUpdatesWeekly
     }
 
     public static let `default` = AppSettings()

@@ -41,7 +41,8 @@ struct MenuBarView: View {
                     .font(.headline)
                 Text("v\(updateChecker.currentVersionString)")
                     .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
             }
 
             Spacer()
@@ -52,16 +53,18 @@ struct MenuBarView: View {
                     .frame(width: 8, height: 8)
                 Text(statusLabel)
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(Capsule().fill(Color.secondary.opacity(0.12)))
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Status: \(statusLabel)")
         }
     }
 
     private var statusColor: Color {
-        if coordinator.isLocked { return .cyan }
+        if coordinator.isLocked { return MacSignatureStyle.accent }
         return permissionService.isTrusted ? .green : .orange
     }
 
@@ -74,34 +77,31 @@ struct MenuBarView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundColor(.orange)
+                    .foregroundStyle(.orange)
                 Text("Accessibility Required")
                     .font(.subheadline.weight(.semibold))
             }
             Text("Grant Accessibility access so MacCleanLock can temporarily block keyboard and trackpad input.")
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             Button("Grant Accessibility Access") {
                 coordinator.onRequestPermissionOnboarding?()
             }
-            .buttonStyle(.borderedProminent)
+            .adaptivePrimaryButtonStyle()
             .tint(.orange)
             .controlSize(.small)
         }
         .padding(10)
-        .background(
-            RoundedRectangle(cornerRadius: 8)
-                .fill(Color.orange.opacity(0.12))
-        )
+        .adaptiveCardSurface(tint: .orange, fillOpacity: 0.12, strokeOpacity: 0.22)
     }
 
     private var durationSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Auto-Unlock Timer")
                 .font(.caption.weight(.medium))
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
 
             Picker("Duration", selection: $coordinator.selectedDuration) {
                 ForEach(CleaningDuration.allCases) { option in
@@ -131,7 +131,7 @@ struct MenuBarView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 4)
         }
-        .buttonStyle(.borderedProminent)
+        .adaptivePrimaryButtonStyle()
         .controlSize(.large)
         .disabled(coordinator.isLocked)
     }
@@ -140,12 +140,12 @@ struct MenuBarView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Unlock Methods")
                 .font(.caption.weight(.medium))
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
 
             let lines = coordinator.activeUnlockSummaryLines()
             Text(lines.isEmpty ? "Timer expiration only" : lines.joined(separator: "  ·  "))
                 .font(.caption)
-                .foregroundColor(.primary.opacity(0.85))
+                .foregroundStyle(Color.primary.opacity(0.85))
         }
     }
 
@@ -160,44 +160,43 @@ struct MenuBarView: View {
                     .controlSize(.small)
                 Text("Checking GitHub Releases…")
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             case let .upToDate(current):
                 Image(systemName: "checkmark.circle.fill")
-                    .foregroundColor(.green)
+                    .foregroundStyle(.green)
                 Text("Up to date (v\(current))")
                     .font(.caption)
+                    .monospacedDigit()
             case let .updateAvailable(latest, url):
                 Image(systemName: "arrow.down.circle.fill")
-                    .foregroundColor(.cyan)
+                    .foregroundStyle(MacSignatureStyle.accent)
                 Text("v\(latest) available")
                     .font(.caption.weight(.medium))
+                    .monospacedDigit()
                 Spacer()
                 Button("Download") {
                     NSWorkspace.shared.open(url)
                 }
-                .buttonStyle(.bordered)
+                .adaptiveSecondaryButtonStyle()
                 .controlSize(.mini)
             case let .failed(message):
                 Image(systemName: "wifi.exclamationmark")
-                    .foregroundColor(.orange)
+                    .foregroundStyle(.orange)
                 Text(message)
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                 Spacer()
                 Button("Releases") {
                     NSWorkspace.shared.open(GitHubUpdateChecker.releasesPageURL)
                 }
-                .buttonStyle(.bordered)
+                .adaptiveSecondaryButtonStyle()
                 .controlSize(.mini)
             }
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 6)
-                .fill(Color.secondary.opacity(0.10))
-        )
+        .adaptiveCardSurface(tint: .secondary, fillOpacity: 0.10, strokeOpacity: 0.16)
     }
 
     private var footerActions: some View {
@@ -208,6 +207,7 @@ struct MenuBarView: View {
                 }
                 .buttonStyle(.plain)
                 .font(.subheadline)
+                .keyboardShortcut(",", modifiers: .command)
 
                 Spacer()
 
@@ -216,7 +216,7 @@ struct MenuBarView: View {
                 }
                 .buttonStyle(.plain)
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .disabled(updateChecker.state == .checking)
             }
 
@@ -228,7 +228,8 @@ struct MenuBarView: View {
                 }
                 .buttonStyle(.plain)
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
+                .keyboardShortcut("q", modifiers: .command)
             }
         }
     }

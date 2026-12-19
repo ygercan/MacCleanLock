@@ -38,7 +38,7 @@ struct CleaningOverlayView: View {
                     Circle()
                         .trim(from: 0, to: CGFloat(max(0, min(1, holdProgress))))
                         .stroke(
-                            Color.cyan,
+                            MacSignatureStyle.accent,
                             style: StrokeStyle(lineWidth: 5, lineCap: .round)
                         )
                         .rotationEffect(.degrees(-90))
@@ -46,18 +46,19 @@ struct CleaningOverlayView: View {
 
                     Image(systemName: isHolding ? "lock.open.fill" : "lock.fill")
                         .font(.system(size: 30, weight: .semibold))
-                        .foregroundColor(isHolding ? .cyan : .white)
+                        .foregroundStyle(isHolding ? MacSignatureStyle.accent : Color.white)
                 }
 
                 VStack(spacing: 8) {
                     Text("Cleaning Mode")
                         .font(.system(size: 26, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(.white)
 
                     if let remaining = snapshot?.remainingSeconds {
                         Text(CleaningDuration.formatRemaining(remaining))
                             .font(.system(size: 40, weight: .medium, design: .monospaced))
-                            .foregroundColor(.white.opacity(0.92))
+                            .monospacedDigit()
+                            .foregroundStyle(Color.white.opacity(0.92))
                     } else {
                         Text("Manual Unlock")
                             .font(.system(size: 17, weight: .medium))

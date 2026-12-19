@@ -31,6 +31,7 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(defaults.defaultDuration, .oneMinute)
         XCTAssertTrue(defaults.keepDisplayAwake)
         XCTAssertTrue(defaults.unlockOnSystemSleep)
+        XCTAssertFalse(defaults.autoCheckUpdatesWeekly)
     }
 
     func testStoreRoundTripAndReset() {
@@ -43,6 +44,7 @@ final class AppSettingsTests: XCTestCase {
         custom.defaultDuration = .twoMinutes
         custom.unlockShortcut = UnlockShortcut(keyCode: .k, modifiers: [.control, .shift])
         custom.keepDisplayAwake = false
+        custom.autoCheckUpdatesWeekly = true
 
         store.save(custom)
         XCTAssertEqual(store.load(), custom)
@@ -63,5 +65,30 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertTrue(sanitized.holdToUnlockEnabled)
         XCTAssertEqual(sanitized.holdDuration, 3.0)
         XCTAssertEqual(sanitized.unlockShortcut, .defaultUnlock)
+    }
+
+    func testDecodesLegacyV1JSONWithoutWeeklyUpdateKey() throws {
+        var original = AppSettings.default
+        original.holdKey = .space
+        original.holdDuration = 5.0
+        original.defaultDuration = .twoMinutes
+        original.unlockShortcut = UnlockShortcut(keyCode: .k, modifiers: [.control, .shift])
+        original.globalLockShortcutEnabled = false
+        original.keepDisplayAwake = false
+        original.autoCheckUpdatesWeekly = true
+
+        let encoded = try JSONEncoder().encode(original)
+        var jsonObject = try XCTUnwrap(try JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        jsonObject.removeValue(forKey: "autoCheckUpdatesWeekly")
+        let legacyData = try JSONSerialization.data(withJSONObject: jsonObject)
+
+        let decoded = try JSONDecoder().decode(AppSettings.self, from: legacyData)
+        XCTAssertEqual(decoded.holdKey, .space)
+        XCTAssertEqual(decoded.holdDuration, 5.0)
+        XCTAssertEqual(decoded.defaultDuration, .twoMinutes)
+        XCTAssertEqual(decoded.unlockShortcut, UnlockShortcut(keyCode: .k, modifiers: [.control, .shift]))
+        XCTAssertFalse(decoded.globalLockShortcutEnabled)
+        XCTAssertFalse(decoded.keepDisplayAwake)
+        XCTAssertFalse(decoded.autoCheckUpdatesWeekly)
     }
 }

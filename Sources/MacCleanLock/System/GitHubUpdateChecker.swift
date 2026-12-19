@@ -10,18 +10,36 @@ enum UpdateCheckState: Equatable {
     case failed(String)
 }
 
-/// Strictly user-initiated update checker using a `HEAD` redirect check against GitHub's
-/// `/releases/latest` web URL so it avoids the unauthenticated 60 req/hr REST API limit.
-/// Zero background or automatic network requests are performed.
+/// Update checker using a `HEAD` redirect check against GitHub's `/releases/latest` web URL
+/// so it avoids the unauthenticated 60 req/hr REST API limit.
+/// Zero background requests are sent unless the user opts in to weekly automatic checks.
 @MainActor
 final class GitHubUpdateChecker: ObservableObject {
     static let repositorySlug = "ygercan/MacCleanLock"
     static let releasesPageURL = URL(string: "https://github.com/\(repositorySlug)/releases/latest")!
+    static let lastCheckStorageKey = "com.ygercan.maccleanlock.lastUpdateCheck"
 
     @Published private(set) var state: UpdateCheckState = .idle
 
+    private let userDefaults: UserDefaults
+
+    init(userDefaults: UserDefaults = .standard) {
+        self.userDefaults = userDefaults
+    }
+
     var currentVersionString: String {
-        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0.1"
+        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.1.0"
+    }
+
+    var lastCheckedAt: Date? {
+        get { userDefaults.object(forKey: Self.lastCheckStorageKey) as? Date }
+        set {
+            if let newValue {
+                userDefaults.set(newValue, forKey: Self.lastCheckStorageKey)
+            } else {
+                userDefaults.removeObject(forKey: Self.lastCheckStorageKey)
+            }
+        }
     }
 
     private final class RedirectStopperDelegate: NSObject, URLSessionTaskDelegate, Sendable {
@@ -37,9 +55,21 @@ final class GitHubUpdateChecker: ObservableObject {
         }
     }
 
-    func checkForUpdates() {
+    func performAutomaticCheckIfNeeded(isEnabled: Bool) {
+        guard UpdateCheckScheduler.shouldRunAutomaticCheck(
+            isEnabled: isEnabled,
+            lastCheckedAt: lastCheckedAt
+        ) else {
+            return
+        }
+        checkForUpdates(isAutomatic: true)
+    }
+
+    func checkForUpdates(isAutomatic: Bool = false) {
         guard state != .checking else { return }
-        state = .checking
+        if !isAutomatic {
+            state = .checking
+        }
 
         let currentString = currentVersionString
         let requestURL = Self.releasesPageURL
@@ -55,7 +85,7 @@ final class GitHubUpdateChecker: ObservableObject {
                 let redirectDelegate = RedirectStopperDelegate()
                 let (_, response) = try await URLSession.shared.data(for: request, delegate: redirectDelegate)
                 guard let httpResponse = response as? HTTPURLResponse else {
-                    state = .failed("Unexpected network response.")
+                    if !isAutomatic { state = .failed("Unexpected network response.") }
                     return
                 }
 
@@ -66,18 +96,19 @@ final class GitHubUpdateChecker: ObservableObject {
                 } else if (200...299).contains(httpResponse.statusCode) {
                     resolvedURL = httpResponse.url
                 } else if httpResponse.statusCode == 404 {
-                    state = .upToDate(current: currentString)
+                    lastCheckedAt = Date()
+                    state = isAutomatic ? .idle : .upToDate(current: currentString)
                     return
                 } else if httpResponse.statusCode == 403 || httpResponse.statusCode == 429 {
-                    state = .failed("Rate limited by GitHub.")
+                    if !isAutomatic { state = .failed("Rate limited by GitHub.") }
                     return
                 } else {
-                    state = .failed("GitHub returned status \(httpResponse.statusCode).")
+                    if !isAutomatic { state = .failed("GitHub returned status \(httpResponse.statusCode).") }
                     return
                 }
 
                 guard let resolvedURL else {
-                    state = .failed("Could not determine latest release.")
+                    if !isAutomatic { state = .failed("Could not determine latest release.") }
                     return
                 }
 
@@ -85,22 +116,24 @@ final class GitHubUpdateChecker: ObservableObject {
                     guard let latestVersion = SemanticVersion(string: tag),
                           let currentVersion = SemanticVersion(string: currentString)
                     else {
-                        state = .failed("Could not parse release version.")
+                        if !isAutomatic { state = .failed("Could not parse release version.") }
                         return
                     }
 
+                    lastCheckedAt = Date()
                     if latestVersion > currentVersion {
                         state = .updateAvailable(latest: latestVersion.description, url: resolvedURL)
                     } else {
-                        state = .upToDate(current: currentString)
+                        state = isAutomatic ? .idle : .upToDate(current: currentString)
                     }
                 } else if GitHubReleaseURLParser.isReleasesIndexURL(resolvedURL) {
-                    state = .upToDate(current: currentString)
+                    lastCheckedAt = Date()
+                    state = isAutomatic ? .idle : .upToDate(current: currentString)
                 } else {
-                    state = .failed("Could not determine latest release.")
+                    if !isAutomatic { state = .failed("Could not determine latest release.") }
                 }
             } catch {
-                state = .failed("Could not check for updates.")
+                if !isAutomatic { state = .failed("Could not check for updates.") }
             }
         }
     }

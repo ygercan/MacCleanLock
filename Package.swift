@@ -1,11 +1,11 @@
-// swift-tools-version: 5.10
+// swift-tools-version: 6.0
 
 import PackageDescription
 
 let package = Package(
     name: "MacCleanLock",
     platforms: [
-        .macOS(.v13)
+        .macOS(.v15)
     ],
     products: [
         .library(
@@ -39,5 +39,6 @@ let package = Package(
             dependencies: ["MacCleanLockCore"],
             path: "Tests/MacCleanLockCoreTests"
         )
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )

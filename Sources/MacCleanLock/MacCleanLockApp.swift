@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !coordinator.permissionService.refresh() {
             windowController.showOnboarding(coordinator: coordinator)
         }
+        coordinator.runAutomaticUpdateCheckIfNeeded()
     }
 
     func applicationWillTerminate(_ notification: Notification) {

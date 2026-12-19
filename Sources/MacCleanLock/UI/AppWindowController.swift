@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Manages singleton Settings and Permission Onboarding windows compatible with macOS 13+.
+/// Manages singleton Settings and Permission Onboarding windows compatible with macOS 15+.
 @MainActor
 final class AppWindowController {
     private var settingsWindow: NSWindow?
@@ -9,7 +9,7 @@ final class AppWindowController {
 
     func showSettings(coordinator: CleaningSessionCoordinator) {
         if let window = settingsWindow {
-            NSApp.activate(ignoringOtherApps: true)
+            NSApp.activate()
             window.makeKeyAndOrderFront(nil)
             return
         }
@@ -21,7 +21,7 @@ final class AppWindowController {
             launchAtLogin: coordinator.launchAtLogin
         )
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 460, height: 560),
+            contentRect: NSRect(x: 0, y: 0, width: 460, height: 590),
             styleMask: [.titled, .closable, .miniaturizable],
             backing: .buffered,
             defer: false
@@ -32,25 +32,26 @@ final class AppWindowController {
         window.center()
 
         settingsWindow = window
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate()
         window.makeKeyAndOrderFront(nil)
     }
 
     func showOnboarding(coordinator: CleaningSessionCoordinator) {
         if let window = onboardingWindow {
-            NSApp.activate(ignoringOtherApps: true)
+            NSApp.activate()
             window.makeKeyAndOrderFront(nil)
             return
         }
 
         let rootView = PermissionOnboardingView(
             coordinator: coordinator,
-            permissionService: coordinator.permissionService
+            permissionService: coordinator.permissionService,
+            launchAtLogin: coordinator.launchAtLogin
         ) { [weak self] in
             self?.onboardingWindow?.close()
         }
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 460, height: 470),
+            contentRect: NSRect(x: 0, y: 0, width: 460, height: 530),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
@@ -61,7 +62,7 @@ final class AppWindowController {
         window.center()
 
         onboardingWindow = window
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate()
         window.makeKeyAndOrderFront(nil)
     }
 }

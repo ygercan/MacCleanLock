@@ -12,12 +12,13 @@ A lightweight, native macOS menu bar utility that temporarily locks your **keybo
 - **Multi-Display Black Overlay:** Pure `#000000` screen saver-level overlay across all displays makes dust and fingerprints easy to spot. The minimal HUD dims after 3 seconds and brightens when holding the unlock key.
 - **Global Start Shortcut:** Start Cleaning Mode from any app with `⌃⌥⌘L` (customizable or toggleable).
 - **Safety Fail-Safes:** Automatically unlocks on system sleep/lid close (configurable), re-enables the event tap on timeout, and restores cursor association and visibility on exit or termination signals (`SIGINT`, `SIGTERM`).
-- **Launch at Login:** Optional native `SMAppService` integration.
-- **Privacy First:** Zero keystroke logging, zero storage, zero analytics, and zero background network connections. Updates are checked **only** when you click **Check for Updates…**.
+- **Launch at Login:** Optional native `SMAppService` integration (off by default; offered in onboarding and Settings).
+- **Liquid Glass UI:** Compiled with the macOS 26 SDK for native Liquid Glass and concentric continuous corners on macOS 26+, with a clean `.continuous` fallback on macOS 15 Sequoia.
+- **Privacy First:** Zero keystroke logging, zero storage, zero telemetry, and zero background network activity by default. Check manually anytime, or opt in to weekly automatic update checks in Settings.
 
 ## Requirements
 
-- **macOS 13.0 (Ventura) or later**
+- **macOS 15.0 (Sequoia) or later**
 - Universal Binary supporting **Apple Silicon (`arm64`)** and **Intel (`x86_64`)**
 - **Accessibility permission** (required by macOS to intercept system-wide input events)
 
@@ -81,9 +82,9 @@ Release artifacts are written to `build/`.
 
 MacCleanLock is structured into three layers via Swift Package Manager:
 
-- **`MacCleanLockCore`** — Pure Swift domain layer (zero AppKit/CoreGraphics dependencies, unit tested in `MacCleanLockCoreTests`): `KeyCode`, `ModifierFlags`, `UnlockShortcut`, `CleaningDuration`, `AppSettings`, `HoldKeyTracker`, `ShortcutMatcher`, `CleaningSessionStateMachine`, `SemanticVersion`.
+- **`MacCleanLockCore`** — Pure Swift domain layer (zero AppKit/CoreGraphics dependencies, unit tested in `MacCleanLockCoreTests`): `KeyCode`, `ModifierFlags`, `UnlockShortcut`, `CleaningDuration`, `AppSettings`, `HoldKeyTracker`, `ShortcutMatcher`, `CleaningSessionStateMachine`, `SemanticVersion`, `GitHubReleaseURLParser`, `UpdateCheckScheduler`.
 - **System Adapters (`Sources/MacCleanLock/System`)** — `CGEventInputBlocker`, `CursorController`, `AccessibilityPermissionService`, `DisplaySleepAssertion`, `GlobalShortcutMonitor`, `LaunchAtLoginService`, `SystemLifecycleObserver`, `GitHubUpdateChecker`.
-- **Coordinator & UI (`Sources/MacCleanLock/Coordinator`, `UI`)** — `CleaningSessionCoordinator`, `CleaningOverlayManager`, `CleaningOverlayView`, `MenuBarView`, `SettingsView`, `ShortcutRecorderView`, `PermissionOnboardingView`, `AppWindowController`.
+- **Coordinator & UI (`Sources/MacCleanLock/Coordinator`, `UI`)** — `CleaningSessionCoordinator`, `CleaningOverlayManager`, `CleaningOverlayView`, `LiquidGlassStyles`, `MenuBarView`, `SettingsView`, `ShortcutRecorderView`, `PermissionOnboardingView`, `AppWindowController`.
 
 ## License
 

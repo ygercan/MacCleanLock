@@ -159,6 +159,10 @@ final class CleaningSessionCoordinator: ObservableObject {
         globalShortcutMonitor.setPaused(active || isLocked)
     }
 
+    func runAutomaticUpdateCheckIfNeeded() {
+        updateChecker.performAutomaticCheckIfNeeded(isEnabled: settings.autoCheckUpdatesWeekly)
+    }
+
     func activeUnlockSummaryLines() -> [String] {
         var lines: [String] = []
         if settings.holdToUnlockEnabled {
