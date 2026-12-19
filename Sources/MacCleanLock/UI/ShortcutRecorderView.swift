@@ -28,14 +28,14 @@ struct ShortcutRecorderView: View {
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
                 }
-                .buttonStyle(.bordered)
-                .tint(isRecording ? .cyan : nil)
+                .adaptiveSecondaryButtonStyle()
+                .tint(isRecording ? MacSignatureStyle.accent : nil)
             }
 
             if let validationError {
                 Text(validationError)
                     .font(.caption2)
-                    .foregroundColor(.orange)
+                    .foregroundStyle(.orange)
             }
         }
         .onDisappear {
