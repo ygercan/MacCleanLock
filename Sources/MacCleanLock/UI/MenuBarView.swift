@@ -183,6 +183,12 @@ struct MenuBarView: View {
                 Text(message)
                     .font(.caption)
                     .foregroundColor(.secondary)
+                Spacer()
+                Button("Releases") {
+                    NSWorkspace.shared.open(GitHubUpdateChecker.releasesPageURL)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.mini)
             }
         }
         .padding(.horizontal, 8)
