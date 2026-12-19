@@ -198,6 +198,10 @@ struct SettingsView: View {
                     updateChecker.checkForUpdates()
                 }
                 .controlSize(.small)
+                Button("Releases") {
+                    NSWorkspace.shared.open(GitHubUpdateChecker.releasesPageURL)
+                }
+                .controlSize(.small)
             }
         }
     }
