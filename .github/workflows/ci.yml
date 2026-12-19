@@ -18,7 +18,14 @@ jobs:
         run: swift --version
 
       - name: Run unit tests
-        run: swift test --verbose
+        run: |
+          set -o pipefail
+          if ! swift test --verbose 2>&1 | tee test.log; then
+            grep -E "error:|fatal error:|failed|XCTAssert" test.log | head -n 10 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit 1
+          fi
 
       - name: Build Universal App, ZIP, and DMG
         env:
@@ -26,8 +33,14 @@ jobs:
           CREATE_ZIP: "1"
           CREATE_DMG: "1"
         run: |
+          set -o pipefail
           chmod +x scripts/build.sh
-          ./scripts/build.sh
+          if ! ./scripts/build.sh 2>&1 | tee build.log; then
+            grep -E "error:|fatal error:|undefined symbol|ld:" build.log | head -n 10 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit 1
+          fi
           lipo -info build/MacCleanLock.app/Contents/MacOS/MacCleanLock
 
       - name: Upload build artifacts
